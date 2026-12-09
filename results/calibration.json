@@ -1,0 +1,21 @@
+{
+  "budget": 74000.0,
+  "rule": "85th percentile of uncontrolled window spend, cost centres x t in [W, T), rounded to 1,000",
+  "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009
+  ],
+  "n_points": 8400,
+  "p50": 29415.74553388999,
+  "p85": 74005.98360534702,
+  "p95": 105263.70797159075,
+  "share_above_budget": 0.15
+}
