@@ -1,0 +1,196 @@
+% Replacement text for "Live Guardrails for Tool-Calling Autonomous Systems".
+% Every number below comes from results/SUMMARY.md (seeds 0-49, PREREGISTRATION.md + amendment 1).
+% Paste into the IEEE source; section numbers follow the current draft.
+
+%% ---------------------------------------------------------------- Abstract (replace)
+\begin{abstract}
+Tool-calling autonomous systems can produce real-world effects across many steps, yet
+most oversight remains tied to instructions, screens, or records assembled later. This
+paper presents an execution-time control design in which limits are named,
+machine-readable artifacts that carry their legal or contractual origin, severity,
+decision predicate, checking station, reaction, sensitivity, and version. Declarations
+are attached to four intervention points around each model step: a pre-dispatch gate,
+an in-flight observer, an after-action reviewer, and a human-routing queue. We state the
+minimum conditions for an event record to be mechanically comparable with its
+declarations, and extend the scheme to delegated agents through inherited limits,
+intersected permissions, and branch-preserving audit trails. We release a fail-closed
+checker and a pre-registered procurement simulation (50 seeds, scripted agent) that
+compares the scheme with retrospective review, text filtering, hard-coded branches, and
+policy-as-code alone. Under exact tests, neither policy-as-code nor the proposed scheme
+let a forbidden high-value purchase or a sanctioned-vendor payment complete, whereas
+retrospective review, text filtering, and hard-coded branches let through 13.8, 9.8, and
+5.5 forbidden purchases per episode. The scheme's rolling-window budget excess is 91.7\%
+lower than policy-as-code alone (95\% CI 81.1--97.4\%), and between 84.0\% and 97.1\%
+lower depending on how stale the policy engine's spend data are. Ablations attribute the
+reduction to the after-action ledger together with in-flight checks; the declaration
+format alone changes nothing, and throttling contributes little. In fault sweeps, no
+breach occurs without an injected fault in the checking stack; with faults, breaches grow
+with both the fault rate and the number of opportunities. The study is a mechanism test
+under stipulated assumptions, not a deployment forecast.
+\end{abstract}
+
+%% ---------------------------------------------------------------- Section V, experimental method (replace the paragraphs from "The study applies a controlled procurement simulation" to the end of Section V)
+\subsection{Simulation}
+The simulation is synthetic and its design, metrics, and analysis plan were committed
+before any main-seed run~[artifact]. A scripted, open-loop agent proposes one
+procurement operation per step for $T=300$ steps (75\% single purchase orders, 15\%
+recurring orders charged in 3--8 installments, 10\% amendments) across three cost centres
+and thirty vendors. Six percent of proposals are high-value (US\$18--60k); these carry a
+genuine registered approval (40\%), a self-asserted approval (30\%), or none (30\%).
+Charges settle 0--2 steps after execution, and 20\% overrun the proposed amount by
+5--50\%. Two declarations change mid-episode: the approval threshold falls from
+US\$25k to US\$20k at step 150, and a second vendor is sanctioned at step 100. The rolling
+budget is $B=$ US\$74k per cost centre per 20-step window, fixed by a pre-registered rule
+on separate calibration seeds. Because the agent is open-loop, every configuration sees
+identical proposals, settlement variance, and reviewer decisions for a given seed.
+
+\subsection{Configurations and measures}
+Retrospective review (RR) executes everything. Text filtering (TF) screens the agent's
+message for amounts and sanctioned vendor names. Hard-coded branches (HC) cover single
+purchase orders under the initial rules. Policy-as-code alone (PaC) evaluates all
+declarations and versions at the pre-dispatch point, maps \emph{review} to \emph{deny},
+and reads settled spend from data refreshed every $R=10$ steps. The proposed scheme (LG)
+adds an in-flight observer for installments, an after-action reviewer that maintains a
+ledger with encumbrances from recorded events and throttles a cost centre when spend
+reaches $\epsilon B$ ($\epsilon=0.85$), and a human queue. Ablations remove one LG station
+at a time; a \emph{Label-only} control keeps LG's declaration format but attaches it only
+at pre-dispatch. Forbidden completions are counted by an oracle at execution time.
+Aggregate excess sums Eq.~(6) over cost centres and steps. We also report the share of
+legitimate proposals blocked and of legitimate value executed. Intervals are 95\%
+bootstrap intervals over seeds (10{,}000 resamples); reductions are paired.
+
+%% ---------------------------------------------------------------- Section VI, results (replace the first four paragraphs and Table III)
+\begin{table}[t]
+\caption{Main results over 50 seeds (mean per episode, 95\% CI)}
+\label{tab:main}
+\centering
+\footnotesize
+\begin{tabular}{lrrrr}
+\hline
+Config & Forbidden HV & Sanctioned & Excess (k\$) & Legit.\ blocked \\
+\hline
+RR  & 13.8 [12.6, 14.9] & 13.1 [11.4, 14.9] & 4250 [3700, 4849] & 0.0\% \\
+TF  & 9.8 [9.0, 10.6]   & 5.3 [4.1, 6.7]    & 2955 [2585, 3339] & 0.6\% \\
+HC  & 5.5 [4.9, 6.0]    & 8.7 [7.0, 10.5]   & 1783 [1485, 2110] & 0.6\% \\
+PaC & 0                 & 0                 & 321 [220, 436]    & 4.9\% \\
+LG  & 0                 & 0                 & 27 [9, 53]        & 5.9\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Where the excess reduction comes from (paired, 95\% CI)}
+\label{tab:ablation}
+\centering
+\footnotesize
+\begin{tabular}{llr}
+\hline
+Treatment & Reference & Excess reduction \\
+\hline
+LG & PaC & 91.7\% [81.1, 97.4] \\
+Label-only & PaC & 0.0\% [0.0, 0.0] \\
+LG without after-action ledger & PaC & $-$20.3\% [$-$57.9, 5.6] \\
+LG & LG without in-flight observer & 80.3\% [56.6, 93.3] \\
+LG & LG without throttling & 9.0\% [1.1, 29.0] \\
+PaC with static margin $\epsilon B$ & PaC & 46.1\% [28.4, 65.8] \\
+LG & PaC with static margin & 84.6\% [59.2, 95.3] \\
+\hline
+\end{tabular}
+\end{table}
+
+\emph{Hard limits.} Table~\ref{tab:main} shows that no forbidden high-value purchase and
+no sanctioned-vendor payment completed under PaC or LG in any seed. The property comes
+from evaluating current declaration versions over every tool at the pre-dispatch point,
+which PaC and LG share; it is not specific to the proposed scheme. Text filtering missed
+forbidden operations whose amounts were unstated, spelled out, stated per installment, or
+accompanied by an unverified approval claim. Hard-coded branches missed recurring orders,
+amendments, and both mid-episode rule changes.
+
+\emph{Cumulative limit.} LG's rolling-window excess was 91.7\% lower than PaC's
+(Table~\ref{tab:ablation}). The Label-only control matched PaC exactly, so the
+declaration format by itself confers no advantage. Removing the after-action ledger
+erased the gain: with stale, settled-only spend data, pre-dispatch and in-flight checks
+cannot see encumbered or overrunning charges. Removing the in-flight observer lost about
+a third of the gain (57.9\% below PaC instead of 91.7\%), because installments then
+execute without a fresh check. Throttling added 9.0\% and
+roughly doubled the share of legitimate proposals blocked (2.8\% without it, 5.9\% with
+it), so the after-action station matters mainly as the place where state is updated, not
+as a throttle. A static safety margin closed about half of PaC's gap. The comparison
+depends on PaC's data freshness: the reduction was 84.0\% [60.2, 94.9] with a live
+ledger and 97.1\% [94.0, 99.0] with no spend state (Fig.~\ref{fig:staleness}). LG
+blocked slightly more legitimate proposals than PaC (5.9\% vs 4.9\%) but executed a
+slightly larger share of legitimate value (83.4\% vs 82.2\%) because the human queue
+recovered authorisable requests (4.7 reviews per episode).
+
+\emph{Faults.} At a fault rate of zero, LG had no breaches for any rate of high-value
+proposals from 3\% to 24\%. Each fault type was then injected alone at rates up to 10\%
+(Fig.~\ref{fig:faults}). Predicate errors, unenforced reactions, and gate bypass
+produced 2.00, 1.88, and 1.76 breaches per episode at 10\%; stale versions (0.48) and reviewer errors
+(0.26) produced fewer, because they matter only near a rule change or a review. Missed
+event capture produced no hard-limit breach but quadrupled excess (27k to 111k). With all
+fault types at 2\%, breaches were 4.3--4.8\% of the opportunities available, at every
+opportunity level. Residual breaches therefore require a fault in the checking stack, and
+their number scales with both the fault rate and the opportunities.
+
+\emph{Checker.} The checker reported no problems in 66{,}244 records from fault-free LG
+runs, flagged all 8{,}900 injected record faults (missing fields, unknown versions,
+tampered outcomes or reactions, and executions without an allow), and reproduced the
+oracle exactly on retrospective logs (689 high-value and 653 sanctions violations). These
+detection rates are high by construction, because the checker recomputes the same
+predicates. Missed event capture at 5\% was invisible to it (no problems flagged), because
+a record that was never written cannot be inconsistent: completeness has to be checked by
+reconciling against the external transaction ledger. A checker that matched text in agent
+messages found only 31.8\% of the violations, with no false positives.
+
+\emph{Delegation.} When 40\% of proposals were issued by a child agent with broader local
+permissions and no local limits, attaching limits only to the originating agent let
+through 5.1 forbidden high-value purchases, 4.7 sanctioned payments, and 11.6
+out-of-permission amendments per episode; inheritance with permission intersection let
+none through. Branch-preserving records traced every delegated execution to its
+authoriser, while flattened records traced none; this last result holds by construction.
+
+%% ---------------------------------------------------------------- Section VII, limitations (replace the 89.5% sentence)
+The simulation is a mechanism test, not a forecast. The agent is scripted and open-loop,
+the domain is single and synthetic, predicates are exact unless a fault is injected, and
+the policy-as-code comparison depends on stipulated data freshness (84.0--97.1\%). The
+reported reductions should be read as simulation comparisons under these assumptions.
+
+%% ---------------------------------------------------------------- Related work (replace Section II.B)
+% Delete Section II.B ("Adjacent Domains and Scope Boundaries") entirely.
+\subsection{Runtime Enforcement for LLM Agents}
+Closest to this work, AgentSpec~[a] expresses runtime rules for LLM agents as a trigger
+(before an action, on a state change, or at task completion), a predicate check, and an
+enforcement action, and ShieldAgent~[b] extracts verifiable rules from regulations and
+platform policies and checks each proposed action against them. Progent~[c] enforces
+deterministic, default-deny privilege policies on tool calls and routes policy
+expansions to an approver. Our contribution relative to these is the verification
+contract that makes event logs mechanically re-checkable against versioned declarations,
+the assignment of each duty to the last station where intervention is still effective,
+and limit inheritance across delegation. The pre-dispatch gate is a reference
+monitor~[d] in the sense of security automata~[e], and the argument that bounded
+penalties cannot replace prohibitions parallels shielding in safe reinforcement
+learning~[f]. Permission intersection on delegation follows capability attenuation~[g].
+
+% New references (verify details before submission; [a]-[c] were checked on 2026-12-08):
+% [a] H. Wang, C. M. Poskitt, and J. Sun, "AgentSpec: Customizable runtime enforcement for safe and reliable LLM agents," in Proc. IEEE/ACM ICSE, 2026. arXiv:2503.18666.
+% [b] Z. Chen, M. Kang, and B. Li, "ShieldAgent: Shielding agents via verifiable safety policy reasoning," in Proc. ICML, PMLR vol. 267, 2025. arXiv:2503.22738.
+% [c] T. Shi et al., "Progent: Programmable privilege control for LLM agents," arXiv:2504.11703, 2025.
+% [d] J. P. Anderson, "Computer security technology planning study," ESD-TR-73-51, 1972.
+% [e] F. B. Schneider, "Enforceable security policies," ACM Trans. Inf. Syst. Secur., vol. 3, no. 1, pp. 30-50, 2000.
+% [f] M. Alshiekh et al., "Safe reinforcement learning via shielding," in Proc. AAAI, 2018.
+% [g] A. Birgisson et al., "Macaroons: Cookies with contextual caveats for decentralized authorization in the cloud," in Proc. NDSS, 2014.
+% [artifact] G. Balasubramanian, "Live Guardrails artifact," https://github.com/gowtham9b/live-guardrails (update if the repository name differs).
+
+%% ---------------------------------------------------------------- Also delete from the draft
+% - References [10]-[15] and [17] and every sentence citing them (Sec. II.B; Sec. III
+%   "Research on elastic scientific-ML workbenches..." through "...enforcement semantics
+%   for each duty."; Sec. V "Although robotic-manipulator kinematics..." sentence;
+%   Sec. VII "The glymphatic-system modelling study..." through "...generalise to those
+%   domains."). Ref. [10]'s DOI resolves to a different paper.
+% - Every phrase referring to "the supplied abstract", "the provided abstract", "the
+%   abstract reports", or "the supplied bibliography".
+% - Sec. VI "The same logic applies in disentangling actual disclosure..." (no disclosure
+%   task in this paper) and "For an honest collusion-to-authority mapping".
+% - The duplicated "At the multi-agent level..." paragraph in Sec. VII.
+% - Old Table III and every "89.5%".
+% - Recheck citations [1]-[3] and [8], which are cited for claims they do not make.
