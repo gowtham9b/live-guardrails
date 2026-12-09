@@ -9,7 +9,7 @@ from common import MAIN_SEEDS, RESULTS
 
 from guardrails import audit, verify
 from sim import decls as D
-from sim.controllers import parse_amount
+from sim.controllers import Faults, parse_amount
 from sim.agent import vendor_name
 from sim.metrics import run_episode
 from sim.params import calibrated
@@ -106,6 +106,15 @@ def main() -> None:
         out["loose"]["tp"] += len(flags & truth)
         out["loose"]["fp"] += len(flags - truth)
         out["loose"]["fn"] += len(truth - flags)
+
+    # Exploratory (amendment 1): is missed event capture visible to record-level checking?
+    cap = {"rate": 0.05, "problems": 0, "records": 0}
+    for seed in MAIN_SEEDS:
+        _, eng, ctrl = run_episode(seed, p, "LG", faults=Faults(capture=cap["rate"]), keep=True)
+        records = ctrl.log.records + eng.exec_log.records
+        cap["problems"] += len(verify(records, ctrl.decls)["problems"])
+        cap["records"] += len(records)
+    out["capture_fault_visibility"] = cap
 
     lo = out["loose"]
     lo["precision"] = lo["tp"] / max(1, lo["tp"] + lo["fp"])

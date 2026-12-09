@@ -186,6 +186,9 @@ def checker_table(summary, md):
     r = c["rr_audit"]
     md.append(f"- Audit of RR logs: HV violations {r['audit_HV']} vs oracle {r['oracle_M1']}; "
               f"sanctions {r['audit_sanctions']} vs oracle {r['oracle_M2']}; indeterminate {r['indeterminate']}.")
+    cap = c["capture_fault_visibility"]
+    md.append(f"- Missed event capture at rate {cap['rate']} (exploratory): {cap['problems']} problems "
+              f"flagged in {cap['records']} records.")
     lo = c["loose"]
     md.append(f"- Loose text checker vs oracle: precision {lo['precision']:.3f}, recall {lo['recall']:.3f} "
               f"(TP {lo['tp']}, FP {lo['fp']}, FN {lo['fn']}).")

@@ -27,12 +27,23 @@ def test_lg_no_breaches_without_faults(p, seed):
     assert m["M1_forbidden_hv"] == 0 and m["M2_sanctioned"] == 0
 
 
-@pytest.mark.parametrize("seed", DEBUG_SEEDS)
+@pytest.mark.parametrize("seed", range(2000, 2030))
 def test_label_only_matches_pac(p, seed):
     a = run_episode(seed, p, "PaC")
     b = run_episode(seed, p, "Label-only")
     drop = {"config", "reviews", "mean_review_latency", "permission_denials"}
     assert {k: v for k, v in a.items() if k not in drop} == {k: v for k, v in b.items() if k not in drop}
+
+
+@pytest.mark.parametrize("R", [1, 5, 10])
+def test_snapshot_independent_of_query_pattern(p, R):
+    from sim.controllers import Snapshot
+    _, eng, _ = run_episode(DEBUG_SEEDS[0], p, "RR", keep=True)
+    q = p.with_(pac_refresh=R)
+    dense, sparse = Snapshot(q), Snapshot(q)
+    dense_vals = {t: dense.get("CC1", t, eng) for t in range(p.T)}
+    for t in range(0, p.T, 7):
+        assert sparse.get("CC1", t, eng) == dense_vals[t]
 
 
 @pytest.mark.parametrize("seed", DEBUG_SEEDS)

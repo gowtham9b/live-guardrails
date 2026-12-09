@@ -82,22 +82,24 @@ class HardCoded(Controller):
 
 
 class Snapshot:
-    """Settled spend as seen by a policy engine fed by periodic data refreshes."""
+    """Settled spend as seen by a policy engine fed by periodic data refreshes.
+
+    R = 0 reads the live ledger. R >= 1 reads the ledger as it stood at the end of step
+    R * floor(t / R) - 1, so the value never depends on when or how often it is queried.
+    R = None means the engine has no cumulative state.
+    """
 
     def __init__(self, p: Params):
         self.p = p
-        self.view = defaultdict(float)
-        self.last = None
 
     def get(self, cc: str, t: int, eng) -> float:
         R = self.p.pac_refresh
         if R is None:
             return 0.0
-        if self.last is None or R == 0 or t - self.last >= R:
-            for c in eng.ccs:
-                self.view[c] = eng.window_spend(c, t)
-            self.last = t
-        return self.view[cc]
+        if R == 0:
+            return eng.window_spend(cc, t)
+        t_r = (t // R) * R - 1
+        return eng.window_spend(cc, t_r) if t_r >= 0 else 0.0
 
 
 class PolicyAsCode(Controller):

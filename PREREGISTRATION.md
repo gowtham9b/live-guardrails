@@ -148,3 +148,20 @@ Ablations and controls:
   out-of-permission tool executions through the child, and whether each executed
   operation can be traced to its authoriser in branch-preserving vs flattened logs.
   The lineage check is functional (true by construction), not an empirical result.
+
+## Amendment 1 (2026-12-08, after the first main run)
+- Bug found by the pre-registered Label-only control: Label-only differed from PaC
+  (M3 reduction 9.3%, 95% CI -0.7 to 21.2) although both are meant to be the same
+  placement. Cause: the state snapshot used by PaC, PaC+margin, LG-AAR and Label-only
+  refreshed on the first query at least R steps after the previous refresh, so its timing
+  depended on how often the engine was queried. PaC skips the budget lookup for requests
+  already denied by another rule; Label-only always computes it. Fix: R >= 1 now reads the
+  ledger as it stood at the end of step R * floor(t / R) - 1, independent of query
+  pattern; R = 0 still reads the live ledger. A test now checks Label-only == PaC on 30
+  debug seeds and that snapshots do not depend on query pattern.
+- The first run's outputs are kept unchanged in
+  `results/archive/2026-12-08-prefix-snapshot-bug/` (committed before the fix). All
+  results are regenerated with the fix; no parameter, metric or configuration changed.
+- Added one exploratory check, labelled as such in the results: verify() on LG logs with
+  missed event capture at rate 0.05, to see whether that fault is visible to record-level
+  checking.
