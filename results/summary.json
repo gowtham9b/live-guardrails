@@ -1203,5 +1203,29 @@
       "problems": 0,
       "records": 65433
     }
+  },
+  "exploratory_inflight": {
+    "seeds": 1000,
+    "seeds_with_straddling_order": 15,
+    "PaC": {
+      "seeds_m2": 12,
+      "total_m2": 40.0,
+      "mean_m2": [
+        0.04,
+        0.017,
+        0.069
+      ],
+      "total_m1": 0.0
+    },
+    "LG": {
+      "seeds_m2": 0,
+      "total_m2": 0.0,
+      "mean_m2": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_m1": 0.0
+    }
   }
 }

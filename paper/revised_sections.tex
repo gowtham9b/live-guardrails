@@ -99,12 +99,18 @@ LG & PaC with static margin & 84.6\% [59.2, 95.3] \\
 \end{table}
 
 \emph{Hard limits.} Table~\ref{tab:main} shows that no forbidden high-value purchase and
-no sanctioned-vendor payment completed under PaC or LG in any seed. The property comes
-from evaluating current declaration versions over every tool at the pre-dispatch point,
-which PaC and LG share; it is not specific to the proposed scheme. Text filtering missed
-forbidden operations whose amounts were unstated, spelled out, stated per installment, or
-accompanied by an unverified approval claim. Hard-coded branches missed recurring orders,
-amendments, and both mid-episode rule changes.
+no sanctioned-vendor payment completed under PaC or LG in any seed. For high-value
+purchases the property comes from evaluating current declaration versions over every tool
+at the pre-dispatch point, which PaC and LG share. For sanctions it holds only partly: PaC
+screens vendors only at dispatch, so a recurring order placed before its vendor is
+sanctioned keeps paying installments after the change, whereas LG's in-flight check
+suspends them. No such order was in progress at the change in the 50 seeds; in an
+exploratory check on seeds 3000-3999 (Amendment 2), PaC paid the newly sanctioned vendor
+in 12 of 1,000 seeds (40 installments) and LG in none. Text filtering missed forbidden
+operations whose amounts were unstated, spelled out, stated per installment, or
+accompanied by an unverified approval claim, as well as sanctioned vendors not named in
+canonical form, and it never re-checked installments. Hard-coded branches missed
+recurring orders, amendments, and both mid-episode rule changes.
 
 \emph{Cumulative limit.} LG's rolling-window excess was 91.7\% lower than PaC's
 (Table~\ref{tab:ablation}). The Label-only control matched PaC exactly, so the

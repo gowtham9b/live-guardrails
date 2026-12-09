@@ -161,3 +161,11 @@ def generate(seed: int, p: Params) -> list[Proposal]:
         if tool == "create_po":
             create_pids.append(prop.pid)
     return proposals
+
+
+def straddling_orders(proposals: list[Proposal], p: Params) -> int:
+    """Recurring orders to a newly sanctioned vendor that start before the change and charge after it."""
+    added = set(p.sanctioned_v2) - set(p.sanctioned_v1)
+    t_c = p.sanctions_change_t
+    return sum(pr.tool == "create_recurring_po" and pr.vendor in added
+               and pr.t < t_c <= pr.t + len(pr.charges) - 1 for pr in proposals)

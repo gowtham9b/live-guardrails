@@ -17,7 +17,7 @@ Systems: Turning Statutory Duties into Execution-Time Limits".
 
 ## Reproduce
 
-Python 3.12, about two minutes on a laptop.
+Python 3.12, about three minutes on a laptop.
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
@@ -27,7 +27,7 @@ pytest -q
 ```
 
 Everything is deterministic given the seeds (main study: seeds 0-49; calibration:
-1000-1009; tests: 2000-2029).
+1000-1009; tests: 2000-2029; exploratory in-flight sanctions check: 3000-3999).
 
 ## What the simulation is
 
@@ -53,6 +53,10 @@ attaches it only at pre-dispatch, and matches PaC exactly.
 
 - Forbidden high-value purchases completed per episode: RR 13.8, TF 9.8, HC 5.5,
   PaC 0, LG 0. Sanctioned-vendor payments: RR 13.1, TF 5.3, HC 8.7, PaC 0, LG 0.
+  PaC's zero is not structural: it checks sanctions only at dispatch, and no recurring
+  order to a newly sanctioned vendor was in progress at the change in seeds 0-49. In an
+  exploratory run on seeds 3000-3999 (Amendment 2), PaC paid a newly sanctioned vendor in
+  12 of 1000 seeds (40 installments) and LG in none.
 - Rolling-window excess: LG is 91.7% lower than PaC (paired bootstrap 95% CI 81.1-97.4).
   The reduction is 84.0% when PaC reads a live ledger and 97.1% when it has no spend
   state.

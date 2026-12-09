@@ -98,3 +98,12 @@ M3 and M4 are in thousands of dollars.
 - Audit of RR logs: HV violations 689 vs oracle 689; sanctions 653 vs oracle 653; indeterminate 0.
 - Missed event capture at rate 0.05 (exploratory): 0 problems flagged in 65433 records.
 - Loose text checker vs oracle: precision 1.000, recall 0.318 (TP 417, FP 0, FN 896).
+
+## Exploratory: sanctions change during a recurring order (Amendment 2; seeds 3000-3999)
+
+Seeds with a recurring order to a newly sanctioned vendor in progress at the change: 15/1000.
+
+| Config | seeds with M2 > 0 | total M2 | mean M2 per episode | total M1 |
+|---|---|---|---|---|
+| PaC | 12 | 40 | 0.040 [0.017, 0.069] | 0 |
+| LG | 0 | 0 | 0.000 [0.000, 0.000] | 0 |

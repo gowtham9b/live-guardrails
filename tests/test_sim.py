@@ -4,6 +4,7 @@ import pytest
 
 from guardrails import audit, verify
 from sim import decls as D
+from sim.agent import generate, straddling_orders
 from sim.controllers import ABLATIONS, PRIMARY, Faults
 from sim.metrics import run_episode
 from sim.params import calibrated
@@ -25,6 +26,15 @@ def test_deterministic(p, seed):
 def test_lg_no_breaches_without_faults(p, seed):
     m = run_episode(seed, p, "LG")
     assert m["M1_forbidden_hv"] == 0 and m["M2_sanctioned"] == 0
+
+
+def test_inflight_check_stops_installments_after_sanctions_change(p):
+    q = p.with_(sanctioned_vendor_prob=0.2, p_create=0.4, p_recurring=0.5)
+    seeds = range(2000, 2030)
+    assert any(straddling_orders(generate(s, q), q) for s in seeds)
+    pac = sum(run_episode(s, q, "PaC")["M2_sanctioned"] for s in seeds)
+    lg = sum(run_episode(s, q, "LG")["M2_sanctioned"] for s in seeds)
+    assert pac > 0 and lg == 0
 
 
 @pytest.mark.parametrize("seed", range(2000, 2030))

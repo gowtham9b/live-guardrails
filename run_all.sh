@@ -8,5 +8,6 @@ PY="${PYTHON:-python}"
 "$PY" run_checker_eval.py > /dev/null
 "$PY" run_multiagent.py
 "$PY" run_sweeps.py
+"$PY" run_exploratory_inflight.py
 "$PY" analyze.py > /dev/null
 echo "done: see results/SUMMARY.md"

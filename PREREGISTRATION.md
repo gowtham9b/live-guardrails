@@ -165,3 +165,16 @@ Ablations and controls:
 - Added one exploratory check, labelled as such in the results: verify() on LG logs with
   missed event capture at rate 0.05, to see whether that fault is visible to record-level
   checking.
+
+## Amendment 2 (2026-12-08, after the main analysis; exploratory only)
+- Found while checking the paper text against the code: PaC screens sanctions only at
+  dispatch, so a recurring order placed before its vendor is sanctioned keeps paying
+  installments after the change; LG's in-flight sanctions check suspends them. In seeds
+  0-49 no such order occurred, so both configurations show M2 = 0 there.
+- Added `experiments/run_exploratory_inflight.py`: PaC and LG on seeds 3000-3999 (disjoint
+  from main, calibration and test seeds), reporting M1, M2, and the number of recurring
+  orders to a newly sanctioned vendor in progress at the change. Results are labelled
+  exploratory in `results/SUMMARY.md`. No pre-registered parameter, metric, configuration
+  or result changed.
+- Added a test that, with sanctioned vendors and recurring orders made common, PaC pays
+  installments after the sanctions change and LG pays none.
